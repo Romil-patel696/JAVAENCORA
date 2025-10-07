@@ -1,0 +1,78 @@
+1. 
+
+RUN IN MYSQL SHELL
+mysql> delimiter //
+
+mysql> create procedure proc2(OUT noofrows INT)
+    -> begin
+    -> select count(*) from employees into noofrows;
+    -> end;
+    -> //
+Query OK, 0 rows affected (0.02 sec)
+
+
+IN  JAVA 
+CallableStatement cs=con.prepareCall("{call proc2(?)}");
+			cs.registerOutParameter(1, Types.INTEGER);
+			cs.execute();
+			
+			int n=cs.getInt(1);
+			System.out.println("No Of rows in employees table..:"+n);
+			
+			
+2.
+RUN ON MYSQLSHELL...
+mysql> create procedure proc3(IN empid INT, OUT empname varchar(20))
+    -> begin
+    -> select ename into empname from employees where eid=empid;
+    -> end;
+    -> //
+Query OK, 0 rows affected (0.02 sec)
+
+JAVA
+			CallableStatement cs=con.prepareCall("{call proc3(?,?)}");
+			cs.setInt(1, 200);
+			cs.registerOutParameter(2, Types.VARCHAR);
+			
+			cs.execute();
+			String name=cs.getString(2);
+			System.out.println("The eid 100 name is..:"+name);
+
+mysql> create procedure proc3(IN empid INT, OUT empname varchar(20))
+    -> begin
+    -> select ename into empname from employees where eid=empid;
+    -> end;
+    -> //
+Query OK, 0 rows affected (0.02 sec)
+
+
+3. 
+CREATE PROCEDURE GetMostRecentJoinDate(OUT most_recent_date DATE)
+BEGIN
+    SELECT MAX(join_date) -- Finds the maximum (latest) date
+    INTO most_recent_date 
+    FROM members; -- Replace 'members' with your actual table name
+END //
+To call the procedure in mysql 
+-- Call the procedure
+CALL GetMostRecentJoinDate(@recent_date);
+
+-- See the result
+SELECT @recent_date AS 'Most Recent Join Date';
+
+DELIMITER //
+
+CREATE PROCEDURE GetMostRecentMember()
+BEGIN
+    -- This query selects all members whose join_date is equal to the maximum join_date
+    SELECT *
+    FROM members -- Replace 'members' with your actual table name
+    WHERE join_date = (SELECT MAX(join_date) FROM members);
+END //
+
+DELIMITER ;
+
+CALL GetMostRecentMember();
+			
+			
+			
